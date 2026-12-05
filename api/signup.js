@@ -17,6 +17,7 @@ export const onRequestPost = handler('tblDziiPvSXuOwfHtmM', '/#tak-tilmelding', 
     fldqY45gb1NJAkJCXZG: text(form, 'bemaerkning', 1000),
   });
 }, async (fields, env) => {
-  const res = await teable(env, `/api/table/tbldAIQvH0lucSpwhjo/record/${fields.fldZBYy9loY1AKCMFp8.id}?fieldKeyType=id`);
-  return res.ok && (await res.json()).fields?.fldksmMgIzszasDc6Yc === true;
+  const res = await teable(env, `/api/table/tbldAIQvH0lucSpwhjo/record/${fields.fldZBYy9loY1AKCMFp8.id}?fieldKeyType=name`);
+  const f = res.ok && (await res.json()).fields;
+  return f?.['Tilmelding åben'] === true && !(Date.parse(f.Dato) < Date.now());
 });

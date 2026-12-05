@@ -11,7 +11,7 @@ const post = (handler, fields, e = env) => {
   for (const [k, v] of Object.entries(fields)) for (const x of [].concat(v)) body.append(k, x);
   return handler({ env: e, request: new Request('https://natit.dk/api/x', { method: 'POST', body }) });
 };
-const stub = (teable, event = { fields: { fldksmMgIzszasDc6Yc: true } }) => {
+const stub = (teable, event = { fields: { 'Tilmelding åben': true } }) => {
   const calls = [];
   globalThis.fetch = async (url, init) => {
     calls.push({ url: String(url), init });
@@ -55,15 +55,30 @@ test('quote needs consent, never sets Godkendt, and rejects unsafe links and unk
   }
 });
 
-test('signup links the event, keeps only known diet choices, and refuses closed events', async () => {
+test('signup links the event, keeps only known diet choices, and refuses closed and past events', async () => {
   const calls = stub(created);
   const ok = { navn: 'B', kommer: 'Ja', event: 'recMnXWr0zAMUocMaW2', kost: ['Vegetar', 'Nødder'] };
   assert.deepEqual(to(await post(signup, ok)), [303, '/#tak-tilmelding']);
+  assert.match(calls[0].url, /fieldKeyType=name/);
   assert.deepEqual(sent(calls), { fldbQRz7MyIYFrvjAOa: 'B', fldZBYy9loY1AKCMFp8: { id: 'recMnXWr0zAMUocMaW2' }, fldPl4G6NSeaLAwYIwn: 'Ja', fldZi27oUycy6ltbo3o: ['Vegetar', 'Nødder'] });
   assert.deepEqual(to(await post(signup, { ...ok, kost: ['Gift'] })), [303, '/fejl']);
   assert.deepEqual(to(await post(signup, { ...ok, kommer: 'Altid' })), [303, '/fejl']);
-  stub(created, { fields: {} });
+  stub(created, { fields: { Dato: '2999-01-01T12:00:00.000Z' } });
   assert.deepEqual(to(await post(signup, ok)), [303, '/fejl']);
+  stub(created, { fields: { 'Tilmelding åben': true, Dato: '2999-01-01T12:00:00.000Z' } });
+  assert.deepEqual(to(await post(signup, ok)), [303, '/#tak-tilmelding']);
+  const past = stub(created, { fields: { 'Tilmelding åben': true, Dato: '2020-01-01T12:00:00.000Z' } });
+  assert.deepEqual(to(await post(signup, ok)), [303, '/fejl']);
+  assert.equal(past.some(c => c.init?.method), false);
+});
+
+test('a full-length answer with line breaks is stored whole, though the browser sends each break as two characters', async () => {
+  const calls = stub(created);
+  const citat = `${'a'.repeat(139)}\n${'b'.repeat(139)}!`, bemaerkning = `${'a'.repeat(499)}\n${'b'.repeat(499)}!`;
+  assert.deepEqual(to(await post(quote, { citat: citat.replace('\n', '\r\n'), navn: 'A', samtykke: 'ja' })), [303, '/#tak-citat']);
+  assert.equal(sent(calls).fldJdyojNUZW0pn2dN9, citat);
+  assert.deepEqual(to(await post(signup, { navn: 'B', kommer: 'Ja', event: 'recMnXWr0zAMUocMaW2', bemaerkning: bemaerkning.replace('\n', '\r\n') })), [303, '/#tak-tilmelding']);
+  assert.equal(sent(calls).fldqY45gb1NJAkJCXZG, bemaerkning);
 });
 
 test('unsubscribe deletes every Mailliste row with that email, and unknown emails look the same', async () => {

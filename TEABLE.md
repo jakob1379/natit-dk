@@ -10,8 +10,8 @@ Alt ligger i projektet `natit` (`bseLsvahSoCF1OWvlOM`) på https://app.teable.ai
 | `Tilmeldinger` | `tblDziiPvSXuOwfHtmM` | Tilmeldinger til alle arrangementer | popuppen på forsiden (`natit.dk/julefrokost` åbner den), `POST /api/signup` |
 
 - Koden: `worker.js` sender `/api/*` videre til modulerne i `api/` og bygger forsiden med `api/page.js`: citaterne, arrangementerne og juletemaet sættes ind på serveren. Alt andet serveres direkte fra `site/`.
-- Siden virker uden JavaScript. Formularerne er almindelige HTML-formularer, popuppen er HTML `popover`, og efter indsendelse sender serveren folk videre til en bekræftelse (`/#tilmeldt`, `/#afmeldt`, `/#tak-citat`, `/#tak-tilmelding`) eller til `/fejl`. JavaScript bruges kun til animationerne og til at åbne tilmeldingen direkte fra `/julefrokost` (som sender videre til `/#arrangementer`).
-- Workeren skriver på felt-ID'er. Felter må gerne omdøbes, men ikke slettes. `api/quotes.js` og `api/events.js` læser dog `Citater` og `Arrangementer` på feltnavn, så de felter må ikke omdøbes.
+- Siden virker uden JavaScript. Formularerne er almindelige HTML-formularer, popuppen er HTML `popover`, og efter indsendelse sender serveren folk videre til en bekræftelse (`/#tilmeldt`, `/#afmeldt`, `/#tak-citat`, `/#tak-tilmelding`) eller til `/fejl`. JavaScript bruges kun til animationerne, til at åbne tilmeldingen direkte fra `/julefrokost` (som sender videre til `/#arrangementer`) og til at tømme tekstfelter, der kun indeholder mellemrum.
+- Workeren skriver på felt-ID'er. Felter må gerne omdøbes, men ikke slettes. `api/quotes.js`, `api/events.js` og `api/signup.js` læser dog `Citater` og `Arrangementer` på feltnavn, så de felter må ikke omdøbes.
 - Teable fra terminalen: `nix develop -c teable table get --base-id bseLsvahSoCF1OWvlOM` (Teables officielle CLI). Dev-shellen læser `TEABLE_PAT` fra `.env`, som er i `.gitignore`. Den nøgle må ikke genbruges som sidens `TEABLE_TOKEN`. Agent-skill: `teableio/agent-skills` (`teable-assistant-ops`).
 - Privatlivssiden er `site/privatliv.html` (`natit.dk/privatliv`). Opdatér den, hvis vi gemmer noget nyt eller skifter leverandør.
 
@@ -37,14 +37,14 @@ Siden er en Cloudflare Worker med statiske filer, sat op i `wrangler.toml`: dom�
 - [ ] Scope: `record|read`, `record|create` og `record|delete`. Adgang: kun projektet `natit`. Læse-scopet bruges til citaterne, til arrangementerne på forsiden, til at tjekke, om et arrangement er åbent, og til at finde din række, når du afmelder dig. Opret-scopet bruges af formularerne. Slet-scopet bruges kun af `Afmeld`.
 - [ ] Det nuværende token har ikke `record|delete`. Tilføj det, før næste deploy, ellers ender `Afmeld` på `/fejl`.
 - [ ] Én gang efter skiftet: gå de gamle rækker i `Afmeldinger` (`tblQF46ewA23Jf3XTDC`) igennem, slet de matchende rækker i `Mailliste`, og slet så tabellen `Afmeldinger`.
-- [ ] Vælg en udløbsdato, og sæt en påmindelse. Udløbsdatoen kan ikke ændres bagefter. Når tokenet udløber, viser siden kun de faste citater, og formularerne fejler.
+- [ ] Vælg en udløbsdato, og sæt en påmindelse. Udløbsdatoen kan ikke ændres bagefter. Når tokenet udløber, fejler formularerne med det samme. Siden viser det seneste svar fra Teable i op til et døgn og derefter kun de faste citater og ingen arrangementer.
 - Tokenet vises kun én gang. Det må ikke lægges i git, i chat eller i `index.html`.
 
 ## Test lokalt
 
 - [ ] `.dev.vars` er den samme fil som ovenfor. `wrangler dev` læser den selv.
 - [ ] `nix run .#dev`, åbn http://localhost:8787. Formularerne skriver til de rigtige tabeller, så slet testrækkerne bagefter.
-- [x] Kør testene med `node --test api/*.test.mjs`.
+- [x] Kør testene med `node --test api/*.test.mjs` og `node --test e2e/*.test.mjs`. E2E-testene bruger en falsk Teable og kræver `chromium` i din PATH.
 - Rate limit og cache gemmes i `.wrangler/state`. Slet mappen for at nulstille dem.
 
 # Citater
@@ -68,7 +68,7 @@ Citaterne i striben under "Hvor endte du?" hentes af `api/quotes.js` og sættes 
 ## Moderation
 
 - Ingenting vises, før `Godkendt` og `Samtykke` er sat. Fjern `Godkendt` for at tage et citat ned.
-- Ændringer kan være op til ca. 10 minutter om at slå igennem, fordi svaret caches.
+- Ændringer kan være op til ca. 10 minutter om at slå igennem, fordi svaret caches. Kan siden ikke læse Teable, viser den det seneste svar i op til et døgn, så et citat, der er taget ned, kan blive stående så længe.
 - `api/quotes.js` læser kun de første 100 rækker. Slet gamle afviste svar, før tabellen når derop.
 - Karinas citat står fast i `site/index.html` og vises altid. Hun har ikke givet `Samtykke`, så hun skal ikke oprettes i Teable. Udfylder hun selv formularen, viser siden hende kun én gang.
 
@@ -111,7 +111,7 @@ Tilmelding og afmelding er den samme formular øverst på siden (`natit.dk/#tilm
 
 - Nyt arrangement: opret en række i `Arrangementer` med `Navn` og `Dato`, og sæt `Tilmelding åben`. Det flueben er godkendelsen: kun rækker med det vises på forsiden, sorteret efter dato, og kun indtil datoen er passeret. `Sted` og `Beskrivelse` er valgfri. Tomt `Sted` eller `tba` vises som "Sted kommer senere", og uden dato står der "Dato kommer senere". Forsiden henter listen igen efter højst 10 minutter.
 - Er flere arrangementer åbne på samme tid, vælger man arrangement i popuppen.
-- Workeren afviser tilmeldinger til arrangementer, hvor `Tilmelding åben` ikke er sat. Luk tilmeldingen ved at fjerne fluebenet. Tilmeldingerne bliver stående.
+- Workeren afviser tilmeldinger til arrangementer, hvor `Tilmelding åben` ikke er sat, eller hvor datoen er passeret. Luk tilmeldingen ved at fjerne fluebenet. Tilmeldingerne bliver stående.
 - Gæsteliste og allergier: lav en view af `Tilmeldinger` filtreret på `Arrangement` og `Kommer` = Ja.
 - Via API: filtrér på arrangementets record-ID, fx `{"conjunction":"and","filterSet":[{"fieldId":"Arrangement","operator":"is","value":"recMnXWr0zAMUocMaW2"}]}` med `fieldKeyType=name`.
 - Den samme person kan tilmelde sig flere gange, fx for at ændre sit svar. Den nyeste række efter `Tilmeldt` gælder. Kig gæstelisten igennem for spam før arrangementet.

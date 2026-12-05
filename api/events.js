@@ -8,4 +8,5 @@ export const toEvents = (records, now = Date.now()) => records
   .filter(e => e.name)
   .sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
 
-export const onRequestGet = context => list(context, 'events', 'tbldAIQvH0lucSpwhjo', toEvents);
+// the saved list can be a day old when Teable is down
+export const onRequestGet = async context => Response.json((await (await list(context, 'events', 'tbldAIQvH0lucSpwhjo', toEvents)).json()).filter(e => !(Date.parse(e.date) < Date.now())));
