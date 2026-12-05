@@ -32,7 +32,7 @@ const poll = async (what, fn, ms = 15000) => {
   throw new Error(`timed out waiting for ${what}`);
 };
 
-export const openEvent = (id, Navn) => ({ id, fields: { Navn, Dato: '2099-12-12T17:00:00.000Z', Sted: 'Lokalet på HCØ', 'Tilmelding åben': true } });
+export const openEvent = (id, Navn) => ({ id, fields: { Navn, Dato: '2099-12-12T17:00:00.000Z', 'S.U. senest': '2099-12-04T23:00:00.000Z', Sted: 'Lokalet på HCØ', 'Tilmelding åben': true } });
 
 export async function teable(tables = {}) {
   const writes = [];

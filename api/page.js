@@ -17,7 +17,8 @@ export const quoteItem = q => {
 };
 
 const WHEN = new Intl.DateTimeFormat('da-DK', { timeZone: 'Europe/Copenhagen', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
-const info = e => `${e.date ? `<time datetime="${esc(e.date)}">${esc(WHEN.format(new Date(e.date)).replace(/^./, c => c.toUpperCase()))}</time>` : 'Dato kommer senere'}. ${esc(e.place || 'Sted kommer senere')}.`;
+const DAY = new Intl.DateTimeFormat('da-DK', { timeZone: 'Europe/Copenhagen', weekday: 'long', day: 'numeric', month: 'long' });
+const info = e => `${e.date ? `<time datetime="${esc(e.date)}">${esc(WHEN.format(new Date(e.date)).replace(/^./, c => c.toUpperCase()))}</time>` : 'Dato kommer senere'}. ${esc(e.place || 'Sted kommer senere')}.${e.rsvp ? ` S.U. senest <time datetime="${esc(e.rsvp)}">${esc(DAY.format(new Date(e.rsvp)))}</time>.` : ''}`;
 
 export const eventCard = e => `<h3>${esc(e.name)}</h3><p>${info(e)}</p>${e.desc ? `<p>${esc(e.desc)}</p>` : ''}<button type="button" class="btn" popovertarget="arrangement">Tilmeld dig</button>`;
 
