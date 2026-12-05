@@ -238,7 +238,7 @@ footer a, .legend .next a { color: inherit; }
       <div class="row">
         <div class="field">
           <label for="email">E-mail</label>
-          <input id="email" name="email" type="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Fx navn@gmail.com" required autocomplete="email" inputmode="email" spellcheck="false">
+          <input id="email" name="email" type="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" title="Fx navn@gmail.com" required maxlength="254" autocomplete="email" inputmode="email" spellcheck="false">
         </div>
         <div class="field">
           <label for="name">Navn <span>(valgfrit)</span></label>
@@ -320,7 +320,7 @@ footer a, .legend .next a { color: inherit; }
 
 <div id="arrangement" class="pop" popover role="dialog" aria-labelledby="arrangement-h">
   <form class="legend stack" method="post" action="/api/signup">
-    <button type="button" class="luk" popovertarget="arrangement" popovertargetaction="hide" aria-label="Luk">×</button>
+    <button type="button" class="luk" popovertarget="arrangement" popovertargetaction="hide" aria-label="Luk" autofocus>×</button>
     <div class="valg"></div>
     <div class="field">
       <label for="j-navn">Navn</label>
@@ -360,7 +360,10 @@ footer a, .legend .next a { color: inherit; }
     <p class="next">Du kan tilmelde dig igen, hvis dit svar ændrer sig. Vi bruger dit nyeste svar. <a href="/privatliv">Privatliv</a></p>
   </form>
 </div>
-<script>if (location.hash === '#arrangementer') document.getElementById('arrangement')?.showPopover()</script>
+<script>
+if (location.hash === '#arrangementer') addEventListener('load', () => document.getElementById('arrangement')?.showPopover());
+addEventListener('change', e => { if (e.target.matches('input[type=text], textarea') && !e.target.value.trim()) e.target.value = ''; });
+</script>
 
 <div id="citat" class="pop" popover role="dialog" aria-labelledby="citat-h">
   <form class="legend stack" method="post" action="/api/quote">
