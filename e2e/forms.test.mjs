@@ -46,9 +46,9 @@ test('the front page shows approved quotes from Teable and the open event with i
   const strip = await seen(p, '.strip-list');
   assert.match(strip, /”Jeg bruger stadig lineær algebra”\s+Grace Hopper, Matematik 2011, aktuar/);
   assert.doesNotMatch(strip, /Ikke godkendt endnu/);
-  assert.match(await seen(p, '#arrangementer'), /Julefrokost\s+Lørdag 12\. december kl\. 18\.00\. Lokalet på HCØ\. S\.U\. senest lørdag 5\. december\.\s+Tilmeld dig/);
+  assert.match(await seen(p, '#arrangementer'), /Julefrokost\s+Lørdag 12\. december kl\. 18\.00\. Lokalet på HCØ\.\s+Tilmeld dig/);
   await p.click('#arrangementer button');
-  assert.match(await seen(p, '#arrangement:popover-open'), /^×\s+Julefrokost\s+Lørdag 12\. december kl\. 18\.00\. Lokalet på HCØ\. S\.U\. senest lørdag 5\. december\./);
+  assert.match(await seen(p, '#arrangement:popover-open'), /^×\s+Julefrokost\s+Lørdag 12\. december kl\. 18\.00\. Lokalet på HCØ\./);
   assert.equal(await p.evaluate(() => document.querySelector('#arrangement [name=event]').value), 'recJul');
 });
 

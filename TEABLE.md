@@ -99,7 +99,7 @@ Tilmelding og afmelding er den samme formular øverst på siden (`natit.dk/#tilm
 
 | Tabel | Felter |
 | - | - |
-| `Arrangementer` | `Navn`, `Dato`, `S.U. senest` (dato), `Sted`, `Beskrivelse`, `Tilmelding åben`, `Tilmeldinger` (link), `Kommer` og `Måske` (antal) |
+| `Arrangementer` | `Navn`, `Dato`, `Sted`, `Beskrivelse`, `Tilmelding åben`, `Tilmeldinger` (link), `Kommer` og `Måske` (antal) |
 | `Tilmeldinger` | `Navn`, `Arrangement` (link), `Kommer` (Ja/Måske/Nej), `E-mail`, `Kost og allergier`, `Bemærkning`, `Tilmeldt` |
 
 - [x] NatIT Julefrokost 2026 (`recMnXWr0zAMUocMaW2`): lørdag 5. december 2026 kl. 13, sted tba, tilmelding åben. Vises automatisk på forsiden.
@@ -109,7 +109,7 @@ Tilmelding og afmelding er den samme formular øverst på siden (`natit.dk/#tilm
 
 ## Sådan bruges det
 
-- Nyt arrangement: opret en række i `Arrangementer` med `Navn` og `Dato`, og sæt `Tilmelding åben`. Det flueben er godkendelsen: kun rækker med det vises på forsiden, sorteret efter dato, og kun indtil datoen er passeret. `Sted`, `Beskrivelse` og `S.U. senest` er valgfri. Er `S.U. senest` udfyldt, står datoen på kortet og i popuppen som "S.U. senest fredag 27. november". Den er kun til oplysning: tilmeldingen lukker først, når du fjerner fluebenet. Tomt `Sted` eller `tba` vises som "Sted kommer senere", og uden dato står der "Dato kommer senere". Forsiden henter listen igen efter højst 10 minutter.
+- Nyt arrangement: opret en række i `Arrangementer` med `Navn` og `Dato`, og sæt `Tilmelding åben`. Det flueben er godkendelsen: kun rækker med det vises på forsiden, sorteret efter dato, og kun indtil datoen er passeret. `Sted` og `Beskrivelse` er valgfri. Tomt `Sted` eller `tba` vises som "Sted kommer senere", og uden dato står der "Dato kommer senere". Forsiden henter listen igen efter højst 10 minutter.
 - Er flere arrangementer åbne på samme tid, vælger man arrangement i popuppen.
 - Workeren afviser tilmeldinger til arrangementer, hvor `Tilmelding åben` ikke er sat, eller hvor datoen er passeret. Luk tilmeldingen ved at fjerne fluebenet. Tilmeldingerne bliver stående.
 - Gæsteliste og allergier: lav en view af `Tilmeldinger` filtreret på `Arrangement` og `Kommer` = Ja.

@@ -25,8 +25,7 @@ test('events render escaped, in Copenhagen time, with defaults for missing date 
   const card = eventCard(e);
   assert.equal(card.includes('<b>'), false);
   assert.match(card, /Lørdag 5\. december kl\. 13\.00<\/time>\. Sted kommer senere\./);
-  assert.match(eventCard({ ...e, date: '' }), /Dato kommer senere\. Sted kommer senere\.<\/p>/);
-  assert.match(eventCard({ ...e, rsvp: '2026-11-26T23:00:00.000Z' }), /Sted kommer senere\. S\.U\. senest <time[^>]*>fredag 27\. november<\/time>\./);
+  assert.match(eventCard({ ...e, date: '' }), /Dato kommer senere\. Sted kommer senere\./);
   assert.match(eventChoice([e]), /<input type="hidden" name="event" value="recA">/);
   assert.equal((eventChoice([e, { ...e, id: 'recB' }]).match(/type="radio"/g) || []).length, 2);
 });
