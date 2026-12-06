@@ -19,5 +19,5 @@ export const onRequestPost = handler('tblDziiPvSXuOwfHtmM', '/#tak-tilmelding', 
 }, async (fields, env) => {
   const res = await teable(env, `/api/table/tbldAIQvH0lucSpwhjo/record/${fields.fldZBYy9loY1AKCMFp8.id}?fieldKeyType=name`);
   const f = res.ok && (await res.json()).fields;
-  return f?.['Tilmelding åben'] === true && !(Date.parse(f.Dato) < Date.now());
+  return f?.['Tilmelding åben'] === true && !(Date.parse(f.Dato) < Date.now()) && !(Date.parse(f.Tilmeldingsfrist) < Date.now());
 });

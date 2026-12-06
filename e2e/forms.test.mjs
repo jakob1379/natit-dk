@@ -17,7 +17,7 @@ const open = await site({
   ],
   [LIST]: [{ id: 'recA1', fields: { [EMAIL]: 'ada@example.dk' } }, { id: 'recG', fields: { [EMAIL]: 'grace@example.dk' } }, { id: 'recA2', fields: { [EMAIL]: 'ada@example.dk' } }],
 });
-const closed = await site({ [EVENTS]: [{ id: 'recLukket', fields: { Navn: 'Lukket fest', 'Tilmelding åben': false } }] });
+const closed = await site({ [EVENTS]: [{ id: 'recLukket', fields: { Navn: 'Lukket fest', 'Tilmelding åben': false } }, { ...openEvent('recSent', 'Sommerfest'), fields: { ...openEvent('recSent', 'Sommerfest').fields, Tilmeldingsfrist: '2020-01-01T12:00:00.000Z' } }] });
 const page = await browser();
 after(stop);
 
@@ -46,14 +46,15 @@ test('the front page shows approved quotes from Teable and the open event with i
   const strip = await seen(p, '.strip-list');
   assert.match(strip, /”Jeg bruger stadig lineær algebra”\s+Grace Hopper, Matematik 2011, aktuar/);
   assert.doesNotMatch(strip, /Ikke godkendt endnu/);
-  assert.match(await seen(p, '#arrangementer'), /Julefrokost\s+Lørdag 12\. december kl\. 18\.00\. Lokalet på HCØ\.\s+Tilmeld dig/);
+  assert.match(await seen(p, '#arrangementer'), /Julefrokost\s+Lørdag 12\. december kl\. 18\.00\. Lokalet på HCØ\. Tilmelding senest fredag 4\. december kl\. 23\.59\.\s+Tilmeld dig/);
   await p.click('#arrangementer button');
-  assert.match(await seen(p, '#arrangement:popover-open'), /^×\s+Julefrokost\s+Lørdag 12\. december kl\. 18\.00\. Lokalet på HCØ\./);
+  assert.match(await seen(p, '#arrangement:popover-open'), /^×\s+Julefrokost\s+Lørdag 12\. december kl\. 18\.00\. Lokalet på HCØ\. Tilmelding senest fredag 4\. december kl\. 23\.59\./);
   assert.equal(await p.evaluate(() => document.querySelector('#arrangement [name=event]').value), 'recJul');
 });
 
-test('without an open event there is no signup button and no dialog', async t => {
+test('an event past its signup deadline stays on the page, but without a signup button or dialog', async t => {
   const p = await visit(t, closed.url);
+  assert.match(await seen(p, '#arrangementer'), /Sommerfest\s+Lørdag 12\. december kl\. 18\.00\.[^\n]*\s+Tilmeldingen er lukket\./);
   assert.doesNotMatch(await seen(p, '#arrangementer'), /Lukket fest|Tilmeld dig/);
   assert.equal(await seen(p, '#arrangement'), null);
 });

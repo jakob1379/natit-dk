@@ -17,9 +17,10 @@ export const quoteItem = q => {
 };
 
 const WHEN = new Intl.DateTimeFormat('da-DK', { timeZone: 'Europe/Copenhagen', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
-const info = e => `${e.date ? `<time datetime="${esc(e.date)}">${esc(WHEN.format(new Date(e.date)).replace(/^./, c => c.toUpperCase()))}</time>` : 'Dato kommer senere'}. ${esc(e.place || 'Sted kommer senere')}.`;
+const info = e => `${e.date ? `<time datetime="${esc(e.date)}">${esc(WHEN.format(new Date(e.date)).replace(/^./, c => c.toUpperCase()))}</time>` : 'Dato kommer senere'}. ${esc(e.place || 'Sted kommer senere')}.${e.deadline ? ` Tilmelding senest <time datetime="${esc(e.deadline)}">${esc(WHEN.format(new Date(e.deadline)))}</time>.` : ''}`;
+const closed = e => Date.parse(e.deadline) < Date.now();
 
-export const eventCard = e => `<h3>${esc(e.name)}</h3><p>${info(e)}</p>${e.desc ? `<p>${esc(e.desc)}</p>` : ''}<button type="button" class="btn" popovertarget="arrangement">Tilmeld dig</button>`;
+export const eventCard = e => `<h3>${esc(e.name)}</h3><p>${info(e)}</p>${e.desc ? `<p>${esc(e.desc)}</p>` : ''}${closed(e) ? '<p>Tilmeldingen er lukket.</p>' : '<button type="button" class="btn" popovertarget="arrangement">Tilmeld dig</button>'}`;
 
 export const eventChoice = list => list.length === 1
   ? `<h2 id="arrangement-h">${esc(list[0].name)}</h2><p class="sub">${info(list[0])}</p><input type="hidden" name="event" value="${esc(list[0].id)}">`
@@ -36,6 +37,7 @@ export async function render(request, env, ctx) {
   const page = new Response(asset.body, asset);
   page.headers.delete('ETag');
   page.headers.set('Cache-Control', 'no-cache');
+  const signup = open.filter(e => !closed(e));
   const names = new Set(list.map(q => q.name));
   const items = list.map(quoteItem);
   const rw = new HTMLRewriter()
@@ -43,8 +45,8 @@ export async function render(request, env, ctx) {
     .on('.strip-list > li.open', { element: e => e.before(items.splice(0, 2).join(''), { html: true }) })
     .on('.strip-list', { element: e => e.onEndTag(t => t.before(items.splice(0).join(''), { html: true })) })
     .on('#tak-tilmelding', { element: e => { if (open.length) e.after(`${open.map(eventCard).join('<hr>')}<hr>`, { html: true }); } })
-    .on('#arrangement', { element: e => { if (!open.length) e.remove(); } })
-    .on('#arrangement .valg', { element: e => e.replace(eventChoice(open), { html: true }) });
+    .on('#arrangement', { element: e => { if (!signup.length) e.remove(); } })
+    .on('#arrangement .valg', { element: e => e.replace(eventChoice(signup), { html: true }) });
   if (isXmas(url)) {
     rw.on('html', { element: e => e.setAttribute('class', 'no-js xmas') })
       .on('[data-jul]', { element: e => e.setInnerContent(e.getAttribute('data-jul')) })

@@ -99,7 +99,7 @@ Tilmelding og afmelding er den samme formular øverst på siden (`natit.dk/#tilm
 
 | Tabel | Felter |
 | - | - |
-| `Arrangementer` | `Navn`, `Dato`, `Sted`, `Beskrivelse`, `Tilmelding åben`, `Tilmeldinger` (link), `Kommer` og `Måske` (antal) |
+| `Arrangementer` | `Navn`, `Dato`, `Tilmeldingsfrist` (dato med klokkeslæt), `Sted`, `Beskrivelse`, `Tilmelding åben`, `Tilmeldinger` (link), `Kommer` og `Måske` (antal) |
 | `Tilmeldinger` | `Navn`, `Arrangement` (link), `Kommer` (Ja/Måske/Nej), `E-mail`, `Kost og allergier`, `Bemærkning`, `Tilmeldt` |
 
 - [x] NatIT Julefrokost 2026 (`recMnXWr0zAMUocMaW2`): lørdag 5. december 2026 kl. 13, sted tba, tilmelding åben. Vises automatisk på forsiden.
@@ -109,9 +109,9 @@ Tilmelding og afmelding er den samme formular øverst på siden (`natit.dk/#tilm
 
 ## Sådan bruges det
 
-- Nyt arrangement: opret en række i `Arrangementer` med `Navn` og `Dato`, og sæt `Tilmelding åben`. Det flueben er godkendelsen: kun rækker med det vises på forsiden, sorteret efter dato, og kun indtil datoen er passeret. `Sted` og `Beskrivelse` er valgfri. Tomt `Sted` eller `tba` vises som "Sted kommer senere", og uden dato står der "Dato kommer senere". Forsiden henter listen igen efter højst 10 minutter.
+- Nyt arrangement: opret en række i `Arrangementer` med `Navn` og `Dato`, og sæt `Tilmelding åben`. Det flueben er godkendelsen: kun rækker med det vises på forsiden, sorteret efter dato, og kun indtil datoen er passeret. `Sted`, `Beskrivelse` og `Tilmeldingsfrist` er valgfri. Er `Tilmeldingsfrist` udfyldt, står der "Tilmelding senest fredag 27. november kl. 23.59" på kortet og i popuppen. Når fristen er passeret, bliver kortet stående med "Tilmeldingen er lukket" i stedet for knappen. Sæt et klokkeslæt: en dato uden klokkeslæt lukker ved midnat, når dagen begynder. Tomt `Sted` eller `tba` vises som "Sted kommer senere", og uden dato står der "Dato kommer senere". Forsiden henter listen igen efter højst 10 minutter.
 - Er flere arrangementer åbne på samme tid, vælger man arrangement i popuppen.
-- Workeren afviser tilmeldinger til arrangementer, hvor `Tilmelding åben` ikke er sat, eller hvor datoen er passeret. Luk tilmeldingen ved at fjerne fluebenet. Tilmeldingerne bliver stående.
+- Workeren afviser tilmeldinger til arrangementer, hvor `Tilmelding åben` ikke er sat, eller hvor datoen eller `Tilmeldingsfrist` er passeret. Luk tilmeldingen ved at fjerne fluebenet. Tilmeldingerne bliver stående.
 - Gæsteliste og allergier: lav en view af `Tilmeldinger` filtreret på `Arrangement` og `Kommer` = Ja.
 - Via API: filtrér på arrangementets record-ID, fx `{"conjunction":"and","filterSet":[{"fieldId":"Arrangement","operator":"is","value":"recMnXWr0zAMUocMaW2"}]}` med `fieldKeyType=name`.
 - Den samme person kan tilmelde sig flere gange, fx for at ændre sit svar. Den nyeste række efter `Tilmeldt` gælder. Kig gæstelisten igennem for spam før arrangementet.

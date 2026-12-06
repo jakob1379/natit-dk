@@ -67,6 +67,8 @@ test('signup links the event, keeps only known diet choices, and refuses closed 
   assert.deepEqual(to(await post(signup, ok)), [303, '/fejl']);
   stub(created, { fields: { 'Tilmelding åben': true, Dato: '2999-01-01T12:00:00.000Z' } });
   assert.deepEqual(to(await post(signup, ok)), [303, '/#tak-tilmelding']);
+  stub(created, { fields: { 'Tilmelding åben': true, Dato: '2999-01-01T12:00:00.000Z', Tilmeldingsfrist: '2020-01-01T12:00:00.000Z' } });
+  assert.deepEqual(to(await post(signup, ok)), [303, '/fejl']);
   const past = stub(created, { fields: { 'Tilmelding åben': true, Dato: '2020-01-01T12:00:00.000Z' } });
   assert.deepEqual(to(await post(signup, ok)), [303, '/fejl']);
   assert.equal(past.some(c => c.init?.method), false);
